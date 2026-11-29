@@ -244,3 +244,65 @@ jobs:
               --notes-file notes.md \
               --verify-tag $PRERELEASE
           fi
+
+  # A published release also goes into the owner's Homebrew tap, the
+  # <owner>/homebrew-tap repository, as Casks/vidctrl.rb. Pre-releases do
+  # not, nor an app that is not notarized, which macOS would refuse, nor an
+  # older tag whose job is run again.
+  homebrew:
+    name: Update the Homebrew tap
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Should the tap be updated?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          READY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY != '' && secrets.MACOS_CERT_P12 != '' && secrets.NOTARY_KEY_P8 != '' }}
+        run: |
+          latest="$(gh release view --json tagName --jq .tagName)"
+          if [[ "$READY" != true ]]; then
+            echo "::notice::The tap is not updated: its deploy key or the signing keys are not set."
+          elif [[ "$latest" != "$GITHUB_REF_NAME" ]]; then
+            echo "::notice::The tap is not updated: the latest release is $latest."
+          else
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.check.outputs.update == 'true'
+
+      - uses: actions/download-artifact@v8
+        if: steps.check.outputs.update == 'true'
+        with:
+          name: vidctrl-macos
+          path: dist
+
+      # The deploy key can write to the tap and to nothing else.
+      - uses: actions/checkout@v7
+        if: steps.check.outputs.update == 'true'
+        with:
+          repository: ${{ github.repository_owner }}/homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          path: tap
+
+      - name: Commit the cask
+        if: steps.check.outputs.update == 'true'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p tap/Casks
+          tool/homebrew_cask.sh "$version" "dist/vidctrl-$version-macos.dmg" > tap/Casks/vidctrl.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/vidctrl.rb
+          if git diff --cached --quiet; then
+            echo "The tap already has vidctrl $version."
+            exit 0
+          fi
+          git commit -m "vidctrl $version"
+          git push

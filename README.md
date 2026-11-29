@@ -510,6 +510,12 @@ it anyway:
 | `NOTARY_KEY_ID` | That key's ID |
 | `NOTARY_ISSUER_ID` | The issuer ID shown with App Store Connect's API keys |
 
+A release that is not a pre-release and is notarized also goes into the
+owner's Homebrew tap, the `homebrew-tap` repository, as `Casks/vidctrl.rb`
+(`tool/homebrew_cask.sh`). That takes one more secret,
+`HOMEBREW_TAP_DEPLOY_KEY`: the private half of a deploy key with write access
+to that repository.
+
 ## Command-line tool for development
 
 The conversion engine can be driven without the UI:
