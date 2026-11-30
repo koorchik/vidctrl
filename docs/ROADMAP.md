@@ -78,8 +78,7 @@
 6. **Comfort.** Settings (speed, output naming), finish notification,
    taskbar progress.
 7. **Ship.**
-   - Set the Apple secrets and try the notarized disk image on a Mac
-     (Apple Silicon and Intel).
+   - Try the notarized disk image on an Intel Mac.
    - Installers (AppImage/deb, Windows installer) and signing on Windows.
    - Linux: a desktop entry named after the application identifier, with the
      icons installed beside it. Wayland desktops take the window icon from

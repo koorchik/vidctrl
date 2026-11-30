@@ -22,8 +22,15 @@ On that page, under **Assets**, take the file for your computer:
 | Windows (x64) | the one ending in `-windows-x64.zip` | Unpack it and run `vidctrl.exe` |
 | macOS (Apple Silicon and Intel) | the one ending in `-macos.dmg` | Open it and drag VidCtrl to Applications |
 
-Windows and macOS may refuse to open it the first time; the page says how to
-open it anyway.
+On macOS, [Homebrew](https://brew.sh) installs it too, with the
+`vidctrl-client` command:
+
+```sh
+brew install --cask koorchik/tap/vidctrl
+```
+
+The macOS app is signed and notarized by Apple. Windows may refuse to open
+the app the first time; the page says how to open it anyway.
 
 ![The app: videos and the queue on the left, what to do with them on the right](docs/screenshots/cozy.png)
 
@@ -276,8 +283,6 @@ can read. An agent that runs its commands in a sandbox must be allowed to run
 
 Early but working on Linux. Not done yet:
 
-- The macOS download is signed and notarized only once the Apple
-  credentials are in the repository's secrets (see Publishing a release).
 - Windows and macOS builds compile in CI but have not been tried on real
   machines. Their conversion tests pass in CI.
 - Only one video is converted at a time.
